@@ -1,0 +1,275 @@
+﻿<Window x:Class="_2026_WpfApp06.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+        Title="臺南市地下道資料監測系統"
+        Height="1000"
+        Width="1400"
+        WindowStartupLocation="CenterScreen"
+        Background="#F3F5F9">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="2*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 標題與載入資料區 -->
+        <Border Grid.Row="0"
+                Background="White"
+                CornerRadius="10"
+                Padding="20"
+                Margin="0,0,0,15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+                    <TextBlock Text="臺南市地下道資料監測系統"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="#263248"/>
+
+                    <TextBlock Text="臺南市地下道基本資料分析"
+                               FontSize="14"
+                               Foreground="Gray"
+                               Margin="0,5,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <TextBox x:Name="UrlTextBox"
+                             Width="250"
+                             Height="35"
+                             Text="data.json"
+                             VerticalContentAlignment="Center"
+                             Padding="8,0"
+                             Margin="0,0,10,0"/>
+
+                    <Button x:Name="GetAqiButton"
+                            Content="載入資料"
+                            Width="100"
+                            Height="35"
+                            Background="#4169E1"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            Click="GetAqiButton_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 統計卡片區 -->
+        <Grid Grid.Row="1" Margin="0,0,0,15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Background="White"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="地下道總數"
+                               Foreground="Gray"
+                               FontSize="15"/>
+                    <TextBlock x:Name="TotalCountText"
+                               Text="0"
+                               FontSize="30"
+                               FontWeight="Bold"
+                               Foreground="#4169E1"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1"
+                    Background="White"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="5,0">
+                <StackPanel>
+                    <TextBlock Text="行政區數量"
+                               Foreground="Gray"
+                               FontSize="15"/>
+                    <TextBlock x:Name="DistrictCountText"
+                               Text="0"
+                               FontSize="30"
+                               FontWeight="Bold"
+                               Foreground="#16A085"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2"
+                    Background="White"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="10,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="平均地下道長度"
+                               Foreground="Gray"
+                               FontSize="15"/>
+                    <TextBlock x:Name="AverageLengthText"
+                               Text="0 公尺"
+                               FontSize="30"
+                               FontWeight="Bold"
+                               Foreground="#E67E22"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 篩選、重設與匯出區 -->
+        <Border Grid.Row="2"
+                Background="White"
+                CornerRadius="10"
+                Padding="15"
+                Margin="0,0,0,15">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="行政區：" VerticalAlignment="Center" Margin="0,0,5,0" FontWeight="SemiBold"/>
+                <ComboBox x:Name="DistrictFilterComboBox"
+                          Width="140"
+                          Height="32"
+                          VerticalContentAlignment="Center"
+                          Margin="0,0,15,0"
+                          SelectionChanged="Filter_Changed"/>
+
+                <TextBlock Text="結構型式：" VerticalAlignment="Center" Margin="0,0,5,0" FontWeight="SemiBold"/>
+                <ComboBox x:Name="StructureFilterComboBox"
+                          Width="160"
+                          Height="32"
+                          VerticalContentAlignment="Center"
+                          Margin="0,0,15,0"
+                          SelectionChanged="Filter_Changed"/>
+
+                <TextBlock Text="關鍵字：" VerticalAlignment="Center" Margin="0,0,5,0" FontWeight="SemiBold"/>
+                <TextBox x:Name="KeywordTextBox"
+                         Width="200"
+                         Height="32"
+                         VerticalContentAlignment="Center"
+                         Padding="6,0"
+                         Margin="0,0,15,0"
+                         TextChanged="KeywordTextBox_TextChanged"/>
+
+                <Button x:Name="ResetButton"
+                        Content="重設篩選"
+                        Width="100"
+                        Height="32"
+                        Background="#7F8C8D"
+                        Foreground="White"
+                        FontWeight="Bold"
+                        Margin="0,0,10,0"
+                        Click="ResetButton_Click"/>
+
+                <Button x:Name="ExportButton"
+                        Content="匯出資料"
+                        Width="100"
+                        Height="32"
+                        Background="#27AE60"
+                        Foreground="White"
+                        FontWeight="Bold"
+                        Click="ExportButton_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 資料表格區 -->
+        <Border Grid.Row="3"
+                Background="White"
+                CornerRadius="10"
+                Padding="15"
+                Margin="0,0,0,15">
+            <DataGrid x:Name="AqiDataGrid"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal"
+                      SelectionMode="Extended"
+                      RowHeight="35">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="編號" Binding="{Binding Number}" Width="70"/>
+                    <DataGridTextColumn Header="地下道名稱" Binding="{Binding Name}" Width="150"/>
+                    <DataGridTextColumn Header="所在行政區" Binding="{Binding District}" Width="100"/>
+                    <DataGridTextColumn Header="道路等級" Binding="{Binding Road}" Width="100"/>
+                    <DataGridTextColumn Header="路線" Binding="{Binding Route}" Width="150"/>
+                    <DataGridTextColumn Header="竣工年" Binding="{Binding Year}" Width="80"/>
+                    <DataGridTextColumn Header="竣工月" Binding="{Binding Month}" Width="80"/>
+                    <DataGridTextColumn Header="橋梁總長" Binding="{Binding LengthDisplay}" Width="120"/>
+                    <DataGridTextColumn Header="最大淨寬" Binding="{Binding MaxWidth}" Width="100"/>
+                    <DataGridTextColumn Header="最小淨寬" Binding="{Binding MinWidth}" Width="100"/>
+                    <DataGridTextColumn Header="跨越物體" Binding="{Binding Object}" Width="120"/>
+                    <DataGridTextColumn Header="結構型式" Binding="{Binding Structure}" Width="120"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- 圖表區 -->
+        <Border Grid.Row="4"
+                Background="White"
+                CornerRadius="10"
+                Padding="15">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="ChartTitleText"
+                               Text="地下道長度排行"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center"/>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock Text="分析項目：" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <ComboBox x:Name="ChartDataComboBox"
+                                  Width="190"
+                                  Height="35"
+                                  VerticalContentAlignment="Center"
+                                  Margin="0,0,15,0"
+                                  SelectionChanged="ChartOption_SelectionChanged">
+                            <ComboBoxItem Content="地下道長度排行"/>
+                            <ComboBoxItem Content="行政區地下道數量"/>
+                            <ComboBoxItem Content="行政區地下道總長度"/>
+                            <ComboBoxItem Content="地下道結構型式"/>
+                        </ComboBox>
+
+                        <TextBlock Text="圖表種類：" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <ComboBox x:Name="ChartStyleComboBox"
+                                  Width="120"
+                                  Height="35"
+                                  VerticalContentAlignment="Center"
+                                  SelectionChanged="ChartOption_SelectionChanged">
+                            <ComboBoxItem Content="長條圖"/>
+                            <ComboBoxItem Content="折線圖"/>
+                            <ComboBoxItem Content="圓餅圖"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 直角座標圖 (長條圖 / 折線圖) -->
+                <lvc:CartesianChart x:Name="AqiChart"
+                                    Grid.Row="1"
+                                    LegendLocation="None"
+                                    Visibility="Visible"/>
+
+                <!-- 圓餅圖 -->
+                <lvc:PieChart x:Name="AqiPieChart"
+                              Grid.Row="1"
+                              LegendLocation="Right"
+                              Visibility="Collapsed"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
